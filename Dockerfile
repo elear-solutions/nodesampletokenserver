@@ -23,19 +23,17 @@ FROM node:fermium-alpine
 RUN mkdir -p /usr/src/app
 WORKDIR /usr/src/app
 
-# Install app dependencies
-COPY package.json /usr/src/app/
-COPY package-lock.json /usr/src/app/
+# Install dependencies, transpile server/ into dist, then drop devDependencies.
+COPY package.json package-lock.json .babelrc gulpfile.babel.js /usr/src/app/
+COPY server /usr/src/app/server
 
-# Install all dependency packages to install node module
 RUN apk add --update git openssh &&\
     apk --no-cache add --virtual native-deps \
     g++ gcc libgcc libstdc++ linux-headers make python3 && \
-    npm ci --only=production && \
+    npm ci && \
+    npx gulp build:src && \
+    npm prune --production && \
     apk del native-deps
-
-# Bundle app source
-COPY dist/. /usr/src/app/dist/
 
 EXPOSE 8080
 CMD [ "npm", "start" ]

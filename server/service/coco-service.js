@@ -33,13 +33,17 @@ const getUserAccessTokenById = (userId) => {
   return COCOConfig.getCOCOAcessToken()
     .then((token) => {
       return new Promise((resolve, reject) => {
+        const headers = {
+          "Authorization": `Bearer ${token}`
+        };
+        if (Environment.COCO_API_HOST) {
+          headers.Host = Environment.COCO_API_HOST;
+        }
         request({
           method: 'post',
           url: `${Environment.COCO_API_URL}/oauth/external-user-token`,
           body: { userId },
-          headers: {
-            "Authorization": `Bearer ${token}`
-          },
+          headers,
           json: true,
         }, (err, response) => {
           if (err || !(response.statusCode === HttpStatus.OK ||

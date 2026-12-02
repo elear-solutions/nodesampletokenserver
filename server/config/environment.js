@@ -28,6 +28,8 @@ export const Environment = {
   // COCO service info
   // COCO API url
   "COCO_API_URL": process.env.COCO_API_URL || "https://api.dev.getcoco.buzz",
+  // Gateway routes match api.local.getcoco.buzz, not the cluster DNS name.
+  "COCO_API_HOST": process.env.COCO_API_HOST || "",
   // COCO Service application client id
   "COCO_CLIENT_ID": process.env.COCO_CLIENT_ID || "08af26e453f07862ee86",
   // COCO service application secret

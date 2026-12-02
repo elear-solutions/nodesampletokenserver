@@ -35,6 +35,13 @@ let COCOTokenInfo = {
 /**
  * Requests and stores authentication token for COCO service
  */
+const cocoHeaders = (headers = {}) => {
+  if (Environment.COCO_API_HOST) {
+    headers.Host = Environment.COCO_API_HOST;
+  }
+  return headers;
+};
+
 const initialize = () => {
   return new Promise((resolve, reject) => {
     request({
@@ -45,12 +52,13 @@ const initialize = () => {
         client_id: Environment.COCO_CLIENT_ID,
         client_secret: Environment.COCO_CLIENT_SECRET
       },
+      headers: cocoHeaders(),
       json: true,
     }, (err, response, body) => {
       if (err || response.statusCode !== HttpStatus.OK) {
         console.log('initialize: Error occurred while'
-          + ' fetching access token', err);
-        return reject(err);
+          + ' fetching access token', err || response.statusCode, body);
+        return reject(err || response.statusCode);
       }
 
       // Store access tokens of coco
@@ -81,6 +89,7 @@ const refreshTokens = () => {
         client_secret: Environment.COCO_CLIENT_SECRET,
         refresh_token: COCOTokenInfo.refreshToken
       },
+      headers: cocoHeaders(),
       json: true
     }, (err, response, body) => {
       if (err) {

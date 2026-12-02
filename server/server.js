@@ -69,5 +69,5 @@ COCOConfig.initialize()
     });
   }).catch((error) => {
     console.log('Error occured while initializing the server', error);
-    process.exit(0);
+    process.exit(1);
   });
